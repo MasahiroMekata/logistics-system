@@ -2531,6 +2531,34 @@
     .transferCard {
       border: none
     }
+
+    /* ===== v6.48：ホバーとカーソルの見た目を揃える ===== */
+    /* ステップメニュー：ボタン全体を光らせる（box-shadow）は付けず、丸の背景色だけを
+       変えてホバー中だと分かるようにする。選択中の丸（黒）は少しだけ明るくする */
+    @media (hover: hover) {
+      .stepBtn:hover .stepCircle {
+        background: var(--c-line2)
+      }
+
+      .stepBtn.active:hover .stepCircle {
+        background: #444
+      }
+    }
+
+    /* プルダウン（手順6・手順7の絞り込み等）は、押して選ぶものだと分かるよう指カーソルにする */
+    select {
+      cursor: pointer
+    }
+
+    /* 文字入力欄のI字カーソルを、納品日欄と同じ黒いI字（v6.30の画像カーソル）に統一する */
+    input[type="text"],
+    input[type="url"],
+    input[type="email"],
+    input[type="password"],
+    input:not([type]),
+    textarea {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'%3E%3Cpath d='M3 2h10M8 2v20M3 22h10' stroke='white' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M3 2h10M8 2v20M3 22h10' stroke='black' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 8 12, text
+    }
 </style>
 </head>
 
@@ -2890,7 +2918,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.47</p>
+      <p class="appVersion">物流管理支援システム v6.48</p>
     </section>
   </div>
 
@@ -4016,7 +4044,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=658').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=659').catch(() => { }));
   </script>
 </body>
 
