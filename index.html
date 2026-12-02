@@ -2563,6 +2563,7 @@
 </head>
 
 <body>
+  <div id="saveAlert" hidden style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#b91c1c;color:#fff;padding:12px 16px;font-size:15px;font-weight:bold;text-align:center;line-height:1.5;">保存に失敗しています。このまま作業を続けると、入力した内容が消えるおそれがあります。作業を止めて、「バックアップを書き出す」でデータを保存してください。</div>
   <header>
     <h1>物流管理支援システム</h1>
   </header>
@@ -2918,7 +2919,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.48</p>
+      <p class="appVersion">物流管理支援システム v6.49</p>
     </section>
   </div>
 
@@ -2991,11 +2992,43 @@
     }
     function flashBtn(id) {const b = $(id); if (!b) return; b.classList.add('btnOk'); setTimeout(() => b.classList.remove('btnOk'), 700)}
     let flashIds = new Set();
-    // 保存。失敗（ブラウザの保存容量不足など）したら false を返す
+    // v6.49：QR画像は保存データに含めない。保存時は画像の代わりに目印（'QR'）だけを書き、
+    // 表示・印刷のときに URL から作り直す（makeQrDataUrl）。メモリ上のデータは本物の画像のまま。
+    // 画像を持たない記録（''）はそのまま。isUrlOnly などの判定は従来どおり（'QR' は画像あり扱い）。
+    function stripImagesForSave(list) {return list.map(x => x.image ? {...x, image: 'QR'} : x)}
+    // 保存に失敗したときの警告帯（消えない）。次の保存が成功したら消す
+    function saveAlert(show) {const e = $('saveAlert'); if (e) e.hidden = !show}
+    // 保存。失敗（ブラウザの保存容量不足など）したら false を返す。
+    // v6.49：書き込んだ内容を読み戻して一致するかまで確認する（書けたつもりで消えるのを防ぐ）
     function save(quiet) {
       scheduleD1(); // D1へも保存（トークン未設定なら何もしない）
-      try {localStorage.setItem(KEY, JSON.stringify(data)); return true}
-      catch (e) {if (!quiet) toast('保存できませんでした（容量不足の可能性）。バックアップを書き出してください。', 'err'); return false}
+      const payload = JSON.stringify(stripImagesForSave(data));
+      try {
+        localStorage.setItem(KEY, payload);
+        if (localStorage.getItem(KEY) !== payload) throw new Error('verify failed');
+        saveAlert(false);
+        return true
+      }
+      catch (e) {saveAlert(true); if (!quiet) toast('保存できませんでした（容量不足の可能性）。バックアップを書き出してください。', 'err'); return false}
+    }
+    // 目印（'QR'）のままの記録について、URL から画像を作り直してメモリ上に持たせる
+    async function ensureImages(rows) {
+      for (const x of rows) {
+        if (x.image === 'QR' && x.url) {try {x.image = await makeQrDataUrl(x.url)} catch (e) { }}
+      }
+    }
+    // 一覧を表示したあと、目印のままの画像を作り直して、その場の <img> に差し替える
+    function patchGridImages(rows, bodyId) {
+      const todo = rows.filter(x => x.image === 'QR'); if (!todo.length) return;
+      ensureImages(todo).then(() => {
+        const body = $(bodyId); if (!body) return;
+        todo.forEach(x => {
+          if (!x.image || x.image === 'QR') return;
+          const anchor = body.querySelector(`[data-id="${x.id}"]`); if (!anchor) return;
+          const card = anchor.closest('.qritem'); const img = anchor.tagName === 'IMG' ? anchor : (card ? card.querySelector('img') : null);
+          if (img) img.src = x.image
+        })
+      })
     }
     // 付与結果の共通処理：保存→表示更新→通知（件数は実際の処理結果）
     function commit(msg, rows, btnId, type = 'ok', undoable = false) {
@@ -3400,6 +3433,7 @@
       flashIds = new Set();
       if (lastViewId && !data.some(x => x.id === lastViewId)) clearLastView();
       document.querySelectorAll('.mcheck').forEach(e => e.onchange = () => {e.checked ? selected.add(e.dataset.id) : selected.delete(e.dataset.id); const c = e.closest('.qritem'); if (c) c.classList.toggle('sel', e.checked); updateManageCount()});
+      patchGridImages(rows, 'manageBody');
       updateManageCount()
     }
     $('manageMissing').onchange = renderManage; $('manageImported').onchange = renderManage;
@@ -3419,11 +3453,14 @@
       $('qrZoomDate').textContent = x.date ? dateLabel(x.date) : '未設定';
       $('qrZoomMain').textContent = x.mainName || '未設定'; $('qrZoomHall').textContent = x.hall || '未設定'; $('qrZoomProduct').textContent = x.product || '未設定'
     }
-    function openQrDialog(id, opener) {
+    async function openQrDialog(id, opener) {
       if (qrZoomId) return;
       const x = data.find(r => r.id === id); if (!x || !x.image) return;
+      await ensureImages([x]); // v6.49：目印のままなら、開く前に画像を作り直す
+      if (qrZoomId) return;
       fillQrDialog(x); qrZoomId = id; qrZoomMoved = false; setLastView(id);
       qrZoomList = manageRows().filter(r => r.image).map(r => r.id); if (!qrZoomList.includes(id)) qrZoomList.push(id);
+      ensureImages(qrZoomList.map(i => data.find(r => r.id === i)).filter(Boolean)); // 左右の切り替え先も先に作っておく
       // 手順6の「ラベルの付与」操作欄を、ダイアログの中へ移して表示する（同じ要素なので、ボタン・入力欄・処理はそのまま使える）。
       // 閉じたときは元の位置へ戻す。ダイアログ表示中の付与の対象は、表示中のQR1件だけ（selectedManage で切り替え）。
       const bar = $('labelBar'); qrZoomSlot = document.createElement('div');
@@ -3442,10 +3479,12 @@
       $('qrZoomPrev').disabled = i <= 0; $('qrZoomNext').disabled = i < 0 || i >= v.length - 1
     }
     // dir=-1：左隣 / dir=+1：右隣。ラベル付与の対象（selectedManage）は qrZoomId で決まるので、切り替えるだけで新しいQRが対象になる
-    function moveQrDialog(dir) {
+    async function moveQrDialog(dir) {
       if (!qrZoomId) return;
       const v = qrZoomValid(), i = v.indexOf(qrZoomId), j = i + dir; if (i < 0 || j < 0 || j >= v.length) return;
       const x = data.find(r => r.id === v[j]); if (!x) return;
+      await ensureImages([x]); // v6.49：目印のままなら、切り替える前に画像を作り直す
+      if (!qrZoomId) return;
       qrZoomId = x.id; qrZoomMoved = true; setLastView(x.id); fillQrDialog(x); updateQrNav()
     }
     $('qrZoomPrev').onclick = () => moveQrDialog(-1);
@@ -3804,6 +3843,7 @@
       const targets = rows.filter(x => printSelected.has(x.id)).length;
       $('printRunInfo').textContent = targets ? `手順7で選択した${targets}件が印刷対象です。` : '手順7でQRコードを選択すると、ここから印刷できます。';
       $('makePdf').disabled = !targets;
+      patchGridImages(rows, 'printBody');
       updatePrintRunWarn(rows)
     }
     // v6.6 機能6：印刷で押し出される「印刷済み」の自動削除を、印刷する前に予告する（ホールごとに直近2回分だけ保持）
@@ -3859,6 +3899,7 @@
     async function makePdf() {
       if (!window.jspdf) {checkLibs(); return toast('PDFを作る部品を読み込めませんでした。通信状態を確認して、ページを再読み込みしてください。', 'err')}
       const rows = printRows().filter(x => printSelected.has(x.id)); if (!rows.length) return toast('印刷するQRを選択してください。', 'warn');
+      await ensureImages(rows); // v6.49：目印のままの画像は、PDFに入れる前に作り直す
       const per = Number($('perPage').value), rpp = per === 4 ? 2 : 3, {jsPDF} = window.jspdf, doc = new jsPDF({orientation: 'portrait', unit: 'mm', format: 'a4'});
       const PW = 1240, PH = 1754, margin = 36, gap = 14, header = 170, cellW = (PW - margin * 2 - gap) / 2, cellH = (PH - header - margin - gap * (rpp - 1)) / rpp;
       const sorted = [...rows].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.hall || '').localeCompare(b.hall || '')), pages = [];
@@ -3911,6 +3952,7 @@
       const card = x => `<div class="qritem${printedSelected.has(x.id) ? ' sel' : ''}"><input class="prcheck check" data-id="${x.id}" type="checkbox" ${printedSelected.has(x.id) ? 'checked' : ''}><img src="${x.image}"><div class="note cardLbl">納品日：${x.date ? dateLabel(x.date) : '未設定'}</div><div class="note cardLbl">本社：${esc(x.mainName) || '未設定'}</div><div class="note cardLbl">ホール：${esc(x.hall) || '未設定'}</div><div class="note cardLbl">商品：${esc(x.product) || '未設定'}</div><div class="note">取り込み：${fmtMin(importedAtOf(x)) || '不明'}</div><div class="note">印刷：${x.printedAt ? new Date(x.printedAt).toLocaleString('ja-JP') : ''}</div></div>`;
       const empty = !printedView ? '検索条件を選んで「検索」を押すか、「全件表示」を押すと、印刷済みのQRコードがここに表示されます。' : all.length ? '条件に該当するQRコードはここに表示されます。' : '印刷済みのQRコードはここに表示されます。';
       $('printedBody').innerHTML = groups.size ? [...groups.keys()].sort().map(h => `<div class="hallGroup"><div class="hallHead"><h3>${esc(h || 'ホール未設定')}</h3><span class="count">${groups.get(h).length}件（${new Set(groups.get(h).map(x => x.printBatchId || ('legacy-' + x.printedAt))).size}回分／直近2回分まで保持）</span><button class="secondary grpSel" data-hall="${esc(h)}">このホールを全選択</button></div><div class="qrgrid">${groups.get(h).map(card).join('')}</div></div>`).join('') : `<div class="empty">${empty}</div>`;
+      patchGridImages(rows, 'printedBody');
       document.querySelectorAll('.prcheck').forEach(e => e.onchange = () => {e.checked ? printedSelected.add(e.dataset.id) : printedSelected.delete(e.dataset.id); const c = e.closest('.qritem'); if (c) c.classList.toggle('sel', e.checked); updatePrintedCount()});
       document.querySelectorAll('.grpSel').forEach(b => b.onclick = () => {printedFiltered().filter(x => hallOf(x) === b.dataset.hall).forEach(x => printedSelected.add(x.id)); renderPrinted()});
       updatePrintedCount()
@@ -4044,7 +4086,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=659').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=660').catch(() => { }));
   </script>
 </body>
 
