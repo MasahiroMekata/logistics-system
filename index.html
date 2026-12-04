@@ -2559,6 +2559,66 @@
     textarea {
       cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'%3E%3Cpath d='M3 2h10M8 2v20M3 22h10' stroke='white' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M3 2h10M8 2v20M3 22h10' stroke='black' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 8 12, text
     }
+
+    /* ===== v6.50：読取設定のスイッチ（トグル）。オン色はドロップダウンの文字色（--c-sel-text）に合わせる。オフはグレー ===== */
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 30px;
+      vertical-align: middle;
+      margin-right: 10px
+    }
+
+    .toggle input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer
+    }
+
+    .toggleTrack {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--r-pill);
+      background: var(--c-mid);
+      transition: background .15s;
+      pointer-events: none
+    }
+
+    .toggleTrack::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+      transition: left .15s
+    }
+
+    .toggle input:checked + .toggleTrack {
+      background: var(--c-sel-text)
+    }
+
+    .toggle input:checked + .toggleTrack::after {
+      left: 25px
+    }
+
+    .toggle input:focus-visible + .toggleTrack {
+      box-shadow: 0 0 0 3px var(--c-line2)
+    }
+
+    @media (hover:hover) {
+      .toggle:hover .toggleTrack {
+        background: #8a919c
+      }
+    }
 </style>
 </head>
 
@@ -2635,11 +2695,12 @@
     <section id="scan" class="page active">
       <div class="card">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">手順1</span><h2>QRコードを読み取る</h2></div><button type="button" class="secondary helpBtn" data-help="scanHelp" aria-expanded="false" aria-controls="scanHelp">使用方法</button></div></div>
-        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「スキャン開始」を押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら「停止」を押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは「ライトON」、小さいときは「拡大」のバーを使えます（スマホによっては表示されません）。</li></ul></div></div>
+        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「スキャン開始」を押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら「停止」を押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で、ほかのサイトも保存するよう変更できます）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは「ライトON」、小さいときは「拡大」のバーを使えます（スマホによっては表示されません）。</li></ul></div></div>
         <div class="actions">
           <button id="startScan">スキャン開始</button>
           <button id="stopScan" class="secondary" disabled>停止</button>
         </div>
+        <div id="scanDomainNote" class="status warn" hidden>読み取り制限がオフになっています。すべてのURLを取り込みます（設定の「読取設定」で戻せます）。</div>
         <div id="cameraBox" class="camera" style="display:none">
           <div class="camStage">
             <video id="video" playsinline muted autoplay></video>
@@ -2874,6 +2935,15 @@
 
       <section id="settings" class="page">
       <div class="card settings">
+        <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">読取設定</span><h2>読み取るURLを制限する</h2></div><button type="button" class="secondary helpBtn" data-help="scanCfgHelp" aria-expanded="false" aria-controls="scanCfgHelp">使用方法</button></div></div>
+        <div id="scanCfgHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>手順1で読み取れるURLの範囲を切り替えます。通常は www.d-kaku.net のURLだけを読み取りますが、ほかのドメインのURLが混ざっているときは、制限を外して読み取れるようにできます。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「www.d-kaku.net のURLだけを読み取る」のスイッチがオンになっているか確認します。</li><li>「読取設定を保存」を押します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>基本は、オンのまま使ってください。</li><li>オフにしている間は、近くにある無関係なQRコードも、読み取ると取り込んでしまいます。</li><li>この設定は、この端末にだけ保存されます。読み取りに使うスマホで設定してください。</li></ul></div></div>
+        <div class="row">
+          <div class="field"><label><span class="toggle"><input id="onlyDkaku" type="checkbox"><span class="toggleTrack"></span></span>www.d-kaku.net のURLだけを読み取る</label></div>
+        </div>
+        <div class="actions"><button id="saveScanSettings">読取設定を保存</button></div>
+        <div id="scanConfigStatus" class="status">制限オン（www.d-kaku.net のURLだけを読み取ります）</div>
+      </div>
+      <div class="card settings">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">接続設定</span><h2>送信先と接続を設定する</h2></div><button type="button" class="secondary helpBtn" data-help="gasHelp" aria-expanded="false" aria-controls="gasHelp">使用方法</button></div></div>
         <div id="gasHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのURLを、メールでPCに送るための設定をします。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「Google Apps Script URL」「転送トークン」「送信先Mail」を入力します。</li><li>「接続設定を保存」を押します。</li><li>「接続テスト」を押して、「接続OK」と出るか確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>転送トークンは、システム管理者に確認してください。</li><li>ここが未設定だと、手順3でURLを送れません。</li></ul></div></div>
         <div class="row">
@@ -2919,7 +2989,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.49</p>
+      <p class="appVersion">物流管理支援システム v6.50</p>
     </section>
   </div>
 
@@ -2931,10 +3001,13 @@
     // ===== 読み取り許可ドメイン設定（FR-001） =====
     // QRコードのURLのホスト名が、この一覧のいずれかと「完全一致」した場合だけ取り込む（部分一致は使わない）。
     // 許可ドメインを変更・追加する場合は、この一覧だけを書き換える。（URLのパス部分・http/https の違いは判定に使わない）
+    // v6.50：設定「読取設定」で制限をオフにした端末では、この判定を使わず、すべてのURLを取り込む。
     const ALLOWED_HOSTS = ['www.d-kaku.net'];
     function hostOfUrl(raw) {try {const u = new URL(raw); return (u.protocol === 'http:' || u.protocol === 'https:') ? u.hostname.toLowerCase() : ''} catch (e) {return ''}}
-    function isAllowedHost(raw) {const h = hostOfUrl(raw); return !!h && ALLOWED_HOSTS.some(a => String(a).toLowerCase() === h)}
-    const KEY = 'logistics_v4_data', HALLKEY = 'logistics_v4_halls', PRODUCTKEY = 'logistics_v4_products', CFGKEY = 'logistics_v4_transfer', SESSIONKEY = 'logistics_v4_session';
+    function isAllowedHost(raw) {if (!onlyDkaku()) return true; const h = hostOfUrl(raw); return !!h && ALLOWED_HOSTS.some(a => String(a).toLowerCase() === h)}
+    const KEY = 'logistics_v4_data', HALLKEY = 'logistics_v4_halls', PRODUCTKEY = 'logistics_v4_products', CFGKEY = 'logistics_v4_transfer', SESSIONKEY = 'logistics_v4_session', SCANKEY = 'logistics_v4_scan';
+    function scanCfg() {try {return JSON.parse(localStorage.getItem(SCANKEY) || '{}')} catch (e) {return {}}}
+    function onlyDkaku() {return scanCfg().onlyDkaku !== false} // v6.50：未設定の端末では制限オンとして扱う（要件 FR-T6）
     let data = JSON.parse(localStorage.getItem(KEY) || '[]');
     let selected = new Set(), pendingSelected = new Set(), printSelected = new Set(), printedSelected = new Set();
     let sessionIds = new Set(JSON.parse(localStorage.getItem(SESSIONKEY) || '[]'));
@@ -3973,8 +4046,11 @@
 
     function loadSettings() {
       const c = cfg(); $('gasUrl').value = c.url || ''; $('transferTo').value = c.to || ''; $('transferToken').value = c.token || '';
-      const cfgOk = !!(c.url && c.to && c.token), cfgText = cfgOk ? '設定済み' : '未設定'; for (const id of ['transferConfigStatus', 'transferConfigStatusStep3']) {$(id).textContent = cfgText; $(id).className = 'status ' + (cfgOk ? 'ok' : '')} $('hallMaster').value = hallEntries().map(x => `${x.main},${x.hall}`).join('\n'); fillMainSelect(); renderLists(); loadD1Settings()
+      const cfgOk = !!(c.url && c.to && c.token), cfgText = cfgOk ? '設定済み' : '未設定'; for (const id of ['transferConfigStatus', 'transferConfigStatusStep3']) {$(id).textContent = cfgText; $(id).className = 'status ' + (cfgOk ? 'ok' : '')} $('hallMaster').value = hallEntries().map(x => `${x.main},${x.hall}`).join('\n'); fillMainSelect(); renderLists(); loadScanSettings(); loadD1Settings()
     }
+    function loadScanSettings() {const on = onlyDkaku(); $('onlyDkaku').checked = on; const st = $('scanConfigStatus'); st.textContent = on ? '制限オン（www.d-kaku.net のURLだけを読み取ります）' : '制限オフ（すべてのURLを読み取ります）'; st.className = 'status ' + (on ? 'ok' : 'warn'); renderScanDomainNote()}
+    function renderScanDomainNote() {const el = $('scanDomainNote'); if (el) el.hidden = onlyDkaku()}
+    $('saveScanSettings').onclick = () => {try {localStorage.setItem(SCANKEY, JSON.stringify({onlyDkaku: $('onlyDkaku').checked}))} catch (e) {return toast('保存できませんでした（容量不足の可能性）。', 'err')} loadScanSettings(); toast('読取設定を保存しました。')}
     $('saveTransferSettings').onclick = () => {try {localStorage.setItem(CFGKEY, JSON.stringify({url: $('gasUrl').value.trim(), to: $('transferTo').value.trim(), token: $('transferToken').value.trim()}))} catch (e) {return toast('保存できませんでした（容量不足の可能性）。', 'err')} loadSettings(); const c = cfg(); if (c.url && c.to && c.token) toast('接続設定を保存しました。'); else toast('保存しました（未入力の項目があります）。', 'warn')}
     $('copyHallSample').onclick = async () => {
       const t = $('hallSample').textContent;
@@ -4086,7 +4162,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=660').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=661').catch(() => { }));
   </script>
 </body>
 
