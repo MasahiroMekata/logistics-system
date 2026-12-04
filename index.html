@@ -2936,11 +2936,10 @@
       <section id="settings" class="page">
       <div class="card settings">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">読取設定</span><h2>読み取るURLを制限する</h2></div><button type="button" class="secondary helpBtn" data-help="scanCfgHelp" aria-expanded="false" aria-controls="scanCfgHelp">使用方法</button></div></div>
-        <div id="scanCfgHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>手順1で読み取れるURLの範囲を切り替えます。通常は www.d-kaku.net のURLだけを読み取りますが、ほかのドメインのURLが混ざっているときは、制限を外して読み取れるようにできます。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「www.d-kaku.net のURLだけを読み取る」のスイッチがオンになっているか確認します。</li><li>「読取設定を保存」を押します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>基本は、オンのまま使ってください。</li><li>オフにしている間は、近くにある無関係なQRコードも、読み取ると取り込んでしまいます。</li><li>この設定は、この端末にだけ保存されます。読み取りに使うスマホで設定してください。</li></ul></div></div>
+        <div id="scanCfgHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>手順1で読み取れるURLの範囲を切り替えます。通常は www.d-kaku.net のURLだけを読み取りますが、ほかのドメインのURLが混ざっているときは、制限を外して読み取れるようにできます。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「www.d-kaku.net のURLだけを読み取る」のスイッチを切り替えます。切り替えた時点で保存され、次の読み取りから有効になります。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>基本は、オンのまま使ってください。</li><li>オフにしている間は、近くにある無関係なQRコードも、読み取ると取り込んでしまいます。</li><li>この設定は、この端末にだけ保存されます。読み取りに使うスマホで設定してください。</li></ul></div></div>
         <div class="row">
           <div class="field"><label><span class="toggle"><input id="onlyDkaku" type="checkbox"><span class="toggleTrack"></span></span>www.d-kaku.net のURLだけを読み取る</label></div>
         </div>
-        <div class="actions"><button id="saveScanSettings">読取設定を保存</button></div>
         <div id="scanConfigStatus" class="status">制限オン（www.d-kaku.net のURLだけを読み取ります）</div>
       </div>
       <div class="card settings">
@@ -4050,7 +4049,7 @@
     }
     function loadScanSettings() {const on = onlyDkaku(); $('onlyDkaku').checked = on; const st = $('scanConfigStatus'); st.textContent = on ? '制限オン（www.d-kaku.net のURLだけを読み取ります）' : '制限オフ（すべてのURLを読み取ります）'; st.className = 'status ' + (on ? 'ok' : 'warn'); renderScanDomainNote()}
     function renderScanDomainNote() {const el = $('scanDomainNote'); if (el) el.hidden = onlyDkaku()}
-    $('saveScanSettings').onclick = () => {try {localStorage.setItem(SCANKEY, JSON.stringify({onlyDkaku: $('onlyDkaku').checked}))} catch (e) {return toast('保存できませんでした（容量不足の可能性）。', 'err')} loadScanSettings(); toast('読取設定を保存しました。')}
+    $('onlyDkaku').addEventListener('change', () => {try {localStorage.setItem(SCANKEY, JSON.stringify({onlyDkaku: $('onlyDkaku').checked}))} catch (e) {loadScanSettings(); return toast('保存できませんでした（容量不足の可能性）。', 'err')} loadScanSettings(); toast('読取設定を保存しました。')})
     $('saveTransferSettings').onclick = () => {try {localStorage.setItem(CFGKEY, JSON.stringify({url: $('gasUrl').value.trim(), to: $('transferTo').value.trim(), token: $('transferToken').value.trim()}))} catch (e) {return toast('保存できませんでした（容量不足の可能性）。', 'err')} loadSettings(); const c = cfg(); if (c.url && c.to && c.token) toast('接続設定を保存しました。'); else toast('保存しました（未入力の項目があります）。', 'warn')}
     $('copyHallSample').onclick = async () => {
       const t = $('hallSample').textContent;
@@ -4162,7 +4161,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=661').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=662').catch(() => { }));
   </script>
 </body>
 
