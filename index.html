@@ -2621,9 +2621,11 @@
     }
 
     /* ===== v6.51：手順1をカメラ風レイアウトに（枠は常時表示。丸い開始・停止ボタンとライトは枠の下の操作バーに置き、映像には重ねない。読み取り機能は不変） ===== */
+    /* ===== v6.52：枠の縦横比をカメラ映像そのものの比率に合わせる（開始時にJSが --cam-ratio を設定）。縦長のスマホ映像でも黒帯なしで全体が映る。高さが80vhを超えるときは比率を保ったまま幅を絞る ===== */
     .camStage {
-      aspect-ratio: 4 / 3;
-      max-height: 68vh
+      aspect-ratio: var(--cam-ratio, 4 / 3);
+      width: min(100%, calc(80vh * var(--cam-ratio-num, 1.3333)));
+      margin-inline: auto
     }
 
     .camStage video {
@@ -2820,7 +2822,7 @@
         <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で、ほかのサイトも保存するよう変更できます）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます。小さいときは「拡大」のバーを使えます（スマホによっては、どちらも表示されません）。</li></ul></div></div>
         <div id="scanDomainNote" class="status warn" hidden>読み取り制限がオフになっています。すべてのURLを取り込みます（設定の「読取設定」で戻せます）。</div>
         <div id="cameraBox" class="camera">
-          <div class="camStage">
+          <div class="camStage" id="camStage">
             <video id="video" playsinline muted autoplay></video>
             <div class="camIdle" id="camIdle">
               <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8" y="8" width="3.5" height="3.5" rx=".5"/><rect x="13" y="13" width="3" height="3" rx=".5"/><path d="M16.5 8.5h.01"/><path d="M8.5 15.5h.01"/></svg>
@@ -3113,7 +3115,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.51</p>
+      <p class="appVersion">物流管理支援システム v6.52</p>
     </section>
   </div>
 
@@ -3337,6 +3339,8 @@
       } catch (e) {status('カメラを起動できませんでした。HTTPSで開いているか、カメラの許可を確認してください。', 'err'); return }
       track = stream.getVideoTracks()[0];
       const v = $('video'); v.srcObject = stream; try {await v.play()} catch (e) { }
+      const applyCamRatio = () => {const vw = v.videoWidth, vh = v.videoHeight; if (vw && vh) {$('camStage').style.setProperty('--cam-ratio', vw + ' / ' + vh); $('camStage').style.setProperty('--cam-ratio-num', String(vw / vh))}};
+      if (v.readyState >= 1 && v.videoWidth) applyCamRatio(); else v.addEventListener('loadedmetadata', applyCamRatio, {once: true});
       setupTrackControls();
       $('camIdle').style.display = 'none'; $('scanToggle').classList.add('on');
       scanning = true; missCount = 0; lastHitAt = 0; rateCount = 0; rateShown = 0; rateTime = performance.now(); recent.clear();
@@ -4287,7 +4291,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=663').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=664').catch(() => { }));
   </script>
 </body>
 
