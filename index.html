@@ -2619,6 +2619,128 @@
         background: #8a919c
       }
     }
+
+    /* ===== v6.51：手順1をカメラ風レイアウトに（枠は常時表示。丸い開始・停止ボタンとライトは枠の下の操作バーに置き、映像には重ねない。読み取り機能は不変） ===== */
+    .camStage {
+      aspect-ratio: 4 / 3;
+      max-height: 68vh
+    }
+
+    .camStage video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-height: none
+    }
+
+    .camIdle {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #000;
+      color: var(--c-mid);
+      padding: 16px;
+      text-align: center
+    }
+
+    .camIdleText {
+      color: var(--c-line2);
+      font-size: 13px
+    }
+
+    .camBar {
+      position: relative;
+      height: 88px;
+      background: #000
+    }
+
+    .camTools {
+      background: #000
+    }
+
+    #torchBtn {
+      position: absolute;
+      right: calc(50% + 48px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      min-width: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .4);
+      background: rgba(255, 255, 255, .08);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    #torchBtn .bolt {
+      fill: #fff
+    }
+
+    #torchBtn .slashHalo {
+      stroke: #000;
+      stroke-width: 3.2;
+      stroke-linecap: round
+    }
+
+    #torchBtn .slash {
+      stroke: #fff;
+      stroke-width: 1.8;
+      stroke-linecap: round
+    }
+
+    #torchBtn.on .bolt {
+      fill: #ffd60a
+    }
+
+    #torchBtn.on .slashHalo,
+    #torchBtn.on .slash {
+      display: none
+    }
+
+    #scanToggle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      min-width: 0;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: rgba(0, 0, 0, .25);
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .45)
+    }
+
+    #scanToggle::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: #fff;
+      transition: inset .15s, border-radius .15s
+    }
+
+    #scanToggle.on::after {
+      inset: 17px;
+      border-radius: 8px
+    }
+
+    #scanToggle:disabled {
+      opacity: .55
+    }
 </style>
 </head>
 
@@ -2695,23 +2817,26 @@
     <section id="scan" class="page active">
       <div class="card">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">手順1</span><h2>QRコードを読み取る</h2></div><button type="button" class="secondary helpBtn" data-help="scanHelp" aria-expanded="false" aria-controls="scanHelp">使用方法</button></div></div>
-        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「スキャン開始」を押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら「停止」を押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で、ほかのサイトも保存するよう変更できます）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは「ライトON」、小さいときは「拡大」のバーを使えます（スマホによっては表示されません）。</li></ul></div></div>
-        <div class="actions">
-          <button id="startScan">スキャン開始</button>
-          <button id="stopScan" class="secondary" disabled>停止</button>
-        </div>
+        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で、ほかのサイトも保存するよう変更できます）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます。小さいときは「拡大」のバーを使えます（スマホによっては、どちらも表示されません）。</li></ul></div></div>
         <div id="scanDomainNote" class="status warn" hidden>読み取り制限がオフになっています。すべてのURLを取り込みます（設定の「読取設定」で戻せます）。</div>
-        <div id="cameraBox" class="camera" style="display:none">
+        <div id="cameraBox" class="camera">
           <div class="camStage">
             <video id="video" playsinline muted autoplay></video>
+            <div class="camIdle" id="camIdle">
+              <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8" y="8" width="3.5" height="3.5" rx=".5"/><rect x="13" y="13" width="3" height="3" rx=".5"/><path d="M16.5 8.5h.01"/><path d="M8.5 15.5h.01"/></svg>
+              <div class="camIdleText">丸いボタンを押すと、カメラが起動します</div>
+            </div>
             <svg id="overlay" class="overlay" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="scanBadge" id="scanBadge">準備中</div>
             <div class="scanLive" id="scanLive">今回 0件</div>
             <div class="scanBanner" id="scanBanner"></div>
             <div class="liveText" id="liveText"></div>
           </div>
+          <div class="camBar">
+            <button id="torchBtn" style="display:none" aria-label="ライト" aria-pressed="false"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path class="bolt" d="M7 2v11h3v9l7-12h-4l4-8z"/><line class="slashHalo" x1="4.5" y1="4.5" x2="19.5" y2="19.5"/><line class="slash" x1="4.5" y1="4.5" x2="19.5" y2="19.5"/></svg></button>
+            <button id="scanToggle" aria-label="スキャン開始・停止"></button>
+          </div>
           <div class="camTools" id="camTools">
-            <button id="torchBtn" class="secondary" style="display:none">ライトON</button>
             <label id="zoomWrap" style="display:none">拡大<input id="zoomRange" type="range" min="1" max="3" step="0.1"
                 value="1"></label>
           </div>
@@ -2988,7 +3113,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.50</p>
+      <p class="appVersion">物流管理支援システム v6.51</p>
     </section>
   </div>
 
@@ -3195,11 +3320,11 @@
     function setupTrackControls() {
       const caps = (track && track.getCapabilities && track.getCapabilities()) || {};
       if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({advanced: [{focusMode: 'continuous'}]}).catch(() => { });
-      torchOn = false; $('torchBtn').textContent = 'ライトON'; $('torchBtn').style.display = caps.torch ? '' : 'none';
+      torchOn = false; $('torchBtn').classList.remove('on'); $('torchBtn').setAttribute('aria-pressed', 'false'); $('torchBtn').style.display = caps.torch ? '' : 'none';
       if (caps.zoom) {const z = $('zoomRange'); z.min = caps.zoom.min; z.max = caps.zoom.max; z.step = caps.zoom.step || 0.1; z.value = (track.getSettings && track.getSettings().zoom) || caps.zoom.min; $('zoomWrap').style.display = ''} else $('zoomWrap').style.display = 'none';
-      $('camTools').style.display = (caps.torch || caps.zoom) ? 'flex' : 'none'
+      $('camTools').style.display = caps.zoom ? 'flex' : 'none'
     }
-    $('torchBtn').onclick = async () => {if (!track) return; torchOn = !torchOn; try {await track.applyConstraints({advanced: [{torch: torchOn}]}); $('torchBtn').textContent = torchOn ? 'ライトOFF' : 'ライトON'} catch (e) {torchOn = false} }
+    $('torchBtn').onclick = async () => {if (!track) return; torchOn = !torchOn; try {await track.applyConstraints({advanced: [{torch: torchOn}]}); $('torchBtn').classList.toggle('on', torchOn); $('torchBtn').setAttribute('aria-pressed', String(torchOn))} catch (e) {torchOn = false; $('torchBtn').classList.remove('on'); $('torchBtn').setAttribute('aria-pressed', 'false')} }
     $('zoomRange').oninput = e => {if (track) track.applyConstraints({advanced: [{zoom: Number(e.target.value)}]}).catch(() => { })}
 
     async function startScan() {
@@ -3213,7 +3338,7 @@
       track = stream.getVideoTracks()[0];
       const v = $('video'); v.srcObject = stream; try {await v.play()} catch (e) { }
       setupTrackControls();
-      $('cameraBox').style.display = 'block'; $('startScan').disabled = true; $('stopScan').disabled = false;
+      $('camIdle').style.display = 'none'; $('scanToggle').classList.add('on');
       scanning = true; missCount = 0; lastHitAt = 0; rateCount = 0; rateShown = 0; rateTime = performance.now(); recent.clear();
       camAdded = new Set(); camDup = new Set(); camBad = new Set(); $('scanLive').textContent = '今回 0件'; badge('', '探索中');
       status(useNative ? 'スキャン中（高速モード）。QRコードをカメラに向けてください。' : 'スキャン中。QRコードをカメラに向けてください。');
@@ -3222,11 +3347,12 @@
     function stopScan() {
       const was = scanning; scanning = false; cancelAnimationFrame(rafId);
       if (stream) {stream.getTracks().forEach(t => t.stop()); stream = null} track = null;
-      $('video').srcObject = null; $('cameraBox').style.display = 'none'; $('overlay').innerHTML = ''; $('liveText').textContent = '';
-      $('startScan').disabled = false; $('stopScan').disabled = true;
+      $('video').srcObject = null; $('overlay').innerHTML = ''; $('liveText').textContent = '';
+      $('camIdle').style.display = ''; $('scanToggle').classList.remove('on'); $('torchBtn').style.display = 'none'; $('torchBtn').classList.remove('on'); $('torchBtn').setAttribute('aria-pressed', 'false'); $('zoomWrap').style.display = 'none'; $('camTools').style.display = 'none'; $('scanBanner').className = 'scanBanner'; badge('', '準備中'); $('scanLive').textContent = '今回 0件';
       if (was) status(`読み取り完了：追加 ${camAdded.size}件 / 重複 ${camDup.size}件 / 読み取り不可 ${camBad.size}件`, 'ok')
     }
-    $('startScan').onclick = startScan; $('stopScan').onclick = stopScan;
+    let scanStarting = false;
+    $('scanToggle').onclick = async () => {if (scanning) {stopScan(); return} if (scanStarting) return; scanStarting = true; $('scanToggle').disabled = true; await startScan(); scanStarting = false; $('scanToggle').disabled = false};
     document.addEventListener('visibilitychange', () => {if (document.hidden && scanning) stopScan()});
 
     // 薄く写ったQR向け：明暗の幅を広げてから解析する（元がほぼ単色なら何もしない）
@@ -4161,7 +4287,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=662').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=663').catch(() => { }));
   </script>
 </body>
 
