@@ -2819,8 +2819,8 @@
     <section id="scan" class="page active">
       <div class="card">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">手順1</span><h2>QRコードを読み取る</h2></div><button type="button" class="secondary helpBtn" data-help="scanHelp" aria-expanded="false" aria-controls="scanHelp">使用方法</button></div></div>
-        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で、ほかのサイトも保存するよう変更できます）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます。小さいときは「拡大」のバーを使えます（スマホによっては、どちらも表示されません）。</li></ul></div></div>
-        <div id="scanDomainNote" class="status warn" hidden>読み取り制限がオフになっています。すべてのURLを取り込みます（設定の「読取設定」で戻せます）。</div>
+        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で制限を外すと、ほかのサイトのURLや、URL以外の文字列も保存します）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます。小さいときは「拡大」のバーを使えます（スマホによっては、どちらも表示されません）。</li></ul></div></div>
+        <div id="scanDomainNote" class="status warn" hidden>読み取り制限がオフになっています。URL以外の文字列も含めて、読み取った内容をすべて取り込みます（設定の「読取設定」で戻せます）。</div>
         <div id="cameraBox" class="camera">
           <div class="camStage" id="camStage">
             <video id="video" playsinline muted autoplay></video>
@@ -2892,7 +2892,7 @@
     <section id="manage" class="page">
       <div class="card">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">手順5</span><h2>URLからQRコードを作成する</h2></div><button type="button" class="secondary helpBtn" data-help="importHelp" aria-expanded="false" aria-controls="importHelp">使用方法</button></div></div>
-        <div id="importHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>URLが書かれたファイルを読み込んで、QRコードを作ります。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「URL一覧を一括読込」を押します。</li><li>URLが書かれたファイル（txtまたはcsv）を選びます。ファイルは、まとめて何個でも選べます。</li><li>「読み込み完了」と出たら、手順6へ進みます。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>同じURLのQRコードは、二重に作りません。</li><li>表示された「追加・重複・読み取り不可」の件数を確認してください。「読み取り不可」は、URLが見つからなかったファイルの数です。</li></ul></div></div>
+        <div id="importHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>URLや文字列が書かれたファイルを読み込んで、QRコードを作ります。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「URL一覧を一括読込」を押します。</li><li>URLや文字列が書かれたファイル（txtまたはcsv）を選びます。ファイルは、まとめて何個でも選べます。</li><li>「読み込み完了」と出たら、手順6へ進みます。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>同じ内容のQRコードは、二重に作りません。</li><li>URL以外の文字列は、空白を含まない半角の行だけが対象です。</li><li>表示された「追加・重複・読み取り不可」の件数を確認してください。「読み取り不可」は、URLや文字列が見つからなかったファイルの数です。</li></ul></div></div>
         <label class="fileBtn">
           URL一覧を一括読込
           <input id="pcImportImages" type="file" accept=".txt,.csv,text/plain,text/csv" multiple=""
@@ -3063,7 +3063,7 @@
       <section id="settings" class="page">
       <div class="card settings">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">読取設定</span><h2>読み取るURLを制限する</h2></div><button type="button" class="secondary helpBtn" data-help="scanCfgHelp" aria-expanded="false" aria-controls="scanCfgHelp">使用方法</button></div></div>
-        <div id="scanCfgHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>手順1で読み取れるURLの範囲を切り替えます。通常は www.d-kaku.net のURLだけを読み取りますが、ほかのドメインのURLが混ざっているときは、制限を外して読み取れるようにできます。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「www.d-kaku.net のURLだけを読み取る」のスイッチを切り替えます。切り替えた時点で保存され、次の読み取りから有効になります。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>基本は、オンのまま使ってください。</li><li>オフにしている間は、近くにある無関係なQRコードも、読み取ると取り込んでしまいます。</li><li>この設定は、この端末にだけ保存されます。読み取りに使うスマホで設定してください。</li></ul></div></div>
+        <div id="scanCfgHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>手順1で読み取れる内容の範囲を切り替えます。通常は www.d-kaku.net のURLだけを読み取りますが、ほかのドメインのURLや、URL以外の文字列（型番など）が混ざっているときは、制限を外して読み取れるようにできます。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>「www.d-kaku.net のURLだけを読み取る」のスイッチを切り替えます。切り替えた時点で保存され、次の読み取りから有効になります。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>基本は、オンのまま使ってください。</li><li>オフにしている間は、近くにある無関係なQRコードも、読み取ると取り込んでしまいます。</li><li>この設定は、この端末にだけ保存されます。読み取りに使うスマホで設定してください。</li></ul></div></div>
         <div class="row">
           <div class="field"><label><span class="toggle"><input id="onlyDkaku" type="checkbox"><span class="toggleTrack"></span></span>www.d-kaku.net のURLだけを読み取る</label></div>
         </div>
@@ -3115,7 +3115,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.52</p>
+      <p class="appVersion">物流管理支援システム v6.53</p>
     </section>
   </div>
 
@@ -3413,8 +3413,8 @@
       for (const f of list) {
         const raw = String(f.data).trim(), last = recent.get(raw); recent.set(raw, now);
         if (last && now - last < 2500) {f.state = recent.get('state:' + raw) || 'ok'; continue}
-        if (!/^https?:\/\/\S+$/i.test(raw)) {f.state = 'bad'; camBad.add(raw); recent.set('state:' + raw, 'bad'); badge('bad', 'URL以外のQR'); banner('bad', 'URL以外のQRです（保存しません）'); status('URL以外のQRを検出しました：' + raw.slice(0, 60), 'warn'); beep(300, .2); continue}
-        if (!isAllowedHost(raw)) {f.state = 'bad'; camBad.add(raw); recent.set('state:' + raw, 'bad'); badge('bad', '対象外ドメイン'); banner('bad', '読み取り対象外のドメインです（保存しません）'); status('読み取り対象外のドメインのQRを検出しました（' + (hostOfUrl(raw) || '不明') + '）。保存しません。', 'warn'); beep(300, .2); continue}
+        if (!/^https?:\/\/\S+$/i.test(raw) && (onlyDkaku() || !raw)) {f.state = 'bad'; camBad.add(raw); recent.set('state:' + raw, 'bad'); badge('bad', 'URL以外のQR'); banner('bad', 'URL以外のQRです（保存しません）'); status('URL以外のQRを検出しました：' + raw.slice(0, 60), 'warn'); beep(300, .2); continue}
+        if (/^https?:\/\/\S+$/i.test(raw) && !isAllowedHost(raw)) {f.state = 'bad'; camBad.add(raw); recent.set('state:' + raw, 'bad'); badge('bad', '対象外ドメイン'); banner('bad', '読み取り対象外のドメインです（保存しません）'); status('読み取り対象外のドメインのQRを検出しました（' + (hostOfUrl(raw) || '不明') + '）。保存しません。', 'warn'); beep(300, .2); continue}
         const r = registerScan(raw);
         if (r === 'new' || r === 'relist') {f.state = 'ok'; recent.set('state:' + raw, 'ok'); changed = true; badge('hit', '保存しました'); camAdded.add(raw); camDup.delete(raw); banner('ok', `✓ 保存しました（今回 ${camAdded.size}件目）`); status(`URLを保存しました（今回 ${camAdded.size}件）。次のQRをカメラに向けてください。`, 'ok'); beep(1200, .09); if (navigator.vibrate) navigator.vibrate(60)}
         else {f.state = 'dup'; if (!camAdded.has(raw)) camDup.add(raw); recent.set('state:' + raw, 'dup'); badge('dup', '登録済み'); banner('dup', r === 'sent' ? '送信済みのURLです' : '登録済みのURLです'); status(r === 'sent' ? 'このURLは送信済みです。' : '同じURLは登録済みです。', 'warn'); beep(500, .12)}
@@ -3593,7 +3593,7 @@
     async function importImages(files) {
       if (typeof window.qrcode !== 'function') {checkLibs(); $('pcImportStatus').textContent = 'QRコードを作る部品を読み込めませんでした。通信状態を確認して、ページを再読み込みしてください。'; $('pcImportStatus').className = 'status err'; return }
       const arr = [...files]; let add = 0, dup = 0, bad = 0; const batchMeta = {importBatchId: 'imp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7), importedAt: new Date().toISOString()}; $('pcImportStatus').textContent = `読み込み中… 0/${arr.length}`;
-      for (let i = 0; i < arr.length; i++) {try {const txt = await arr[i].text(), urls = txt.split(/[\r\n,]+/).map(x => x.trim()).filter(x => /^https?:\/\//i.test(x)); if (!urls.length) {bad++; continue} for (const url of urls) {try {if (data.some(x => x.qrKey === 'qr:' + url)) {dup++; continue} const image = await makeQrDataUrl(url); if (addQR(image, url, false, batchMeta)) add++; else dup++} catch (e) {bad++} } } catch (e) {bad++} $('pcImportStatus').textContent = `読み込み中… ${i + 1}/${arr.length}`}
+      for (let i = 0; i < arr.length; i++) {try {const txt = await arr[i].text(), urls = txt.split(/[\r\n,]+/).map(x => x.trim()).filter(x => /^https?:\/\//i.test(x) || /^[!-~]+$/.test(x)); if (!urls.length) {bad++; continue} for (const url of urls) {try {if (data.some(x => x.qrKey === 'qr:' + url)) {dup++; continue} const image = await makeQrDataUrl(url); if (addQR(image, url, false, batchMeta)) add++; else dup++} catch (e) {bad++} } } catch (e) {bad++} $('pcImportStatus').textContent = `読み込み中… ${i + 1}/${arr.length}`}
       $('pcImportStatus').textContent = `読み込み完了：追加 ${add}件 / 重複 ${dup}件 / 読み取り不可 ${bad}件`; $('pcImportStatus').className = 'status ok'; renderManage()
     }
     $('pcImportImages').onchange = async e => {await importImages(e.target.files); e.target.value = ''}
@@ -4177,7 +4177,7 @@
       const c = cfg(); $('gasUrl').value = c.url || ''; $('transferTo').value = c.to || ''; $('transferToken').value = c.token || '';
       const cfgOk = !!(c.url && c.to && c.token), cfgText = cfgOk ? '設定済み' : '未設定'; for (const id of ['transferConfigStatus', 'transferConfigStatusStep3']) {$(id).textContent = cfgText; $(id).className = 'status ' + (cfgOk ? 'ok' : '')} $('hallMaster').value = hallEntries().map(x => `${x.main},${x.hall}`).join('\n'); fillMainSelect(); renderLists(); loadScanSettings(); loadD1Settings()
     }
-    function loadScanSettings() {const on = onlyDkaku(); $('onlyDkaku').checked = on; const st = $('scanConfigStatus'); st.textContent = on ? '制限オン（www.d-kaku.net のURLだけを読み取ります）' : '制限オフ（すべてのURLを読み取ります）'; st.className = 'status ' + (on ? 'ok' : 'warn'); renderScanDomainNote()}
+    function loadScanSettings() {const on = onlyDkaku(); $('onlyDkaku').checked = on; const st = $('scanConfigStatus'); st.textContent = on ? '制限オン（www.d-kaku.net のURLだけを読み取ります）' : '制限オフ（URL以外の文字列も含めて、すべて読み取ります）'; st.className = 'status ' + (on ? 'ok' : 'warn'); renderScanDomainNote()}
     function renderScanDomainNote() {const el = $('scanDomainNote'); if (el) el.hidden = onlyDkaku()}
     $('onlyDkaku').addEventListener('change', () => {try {localStorage.setItem(SCANKEY, JSON.stringify({onlyDkaku: $('onlyDkaku').checked}))} catch (e) {loadScanSettings(); return toast('保存できませんでした（容量不足の可能性）。', 'err')} loadScanSettings(); toast('読取設定を保存しました。')})
     $('saveTransferSettings').onclick = () => {try {localStorage.setItem(CFGKEY, JSON.stringify({url: $('gasUrl').value.trim(), to: $('transferTo').value.trim(), token: $('transferToken').value.trim()}))} catch (e) {return toast('保存できませんでした（容量不足の可能性）。', 'err')} loadSettings(); const c = cfg(); if (c.url && c.to && c.token) toast('接続設定を保存しました。'); else toast('保存しました（未入力の項目があります）。', 'warn')}
@@ -4291,7 +4291,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=664').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=665').catch(() => { }));
   </script>
 </body>
 

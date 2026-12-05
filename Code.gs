@@ -1,8 +1,10 @@
 /**
- * 物流管理支援システム v6.41 - URL一覧のGmail転送用 Google Apps Script
+ * 物流管理支援システム v6.53 - URL一覧のGmail転送用 Google Apps Script
  *
  * 受信データ:
  * { token, to, date, batchId, urls: ["https://...", ...] }
+ * urls にはURL以外の文字列（型番など）も入り得ます。送られてきたテキストは
+ * 空行を除いてすべてそのまま転送します（絞り込みはしません）。
  *
  * デプロイ設定:
  *   実行するユーザー: 自分
@@ -12,12 +14,12 @@
  * 1. このコードを貼り付けて、TRANSFER_TOKEN と DEFAULT_TO を自分の値に書き換えて保存
  * 2. 関数 authorizeOnce を選んで「実行」→ 権限を承認（テストメールが届きます）
  * 3. デプロイ → デプロイを管理 → 編集（鉛筆）→ バージョン「新しいバージョン」→ デプロイ
- * 4. アプリの「設定」→「接続テスト」で「接続OK：... v6.41 ...」と出れば完了
+ * 4. アプリの「設定」→「接続テスト」で「接続OK：... v6.53 ...」と出れば完了
  *
  * ※ GitHubなどに公開する場合は、TRANSFER_TOKEN と DEFAULT_TO を必ずダミーの値にしてください。
  */
 
-const VERSION = 'v6.41';
+const VERSION = 'v6.53';
 
 const CONFIG = {
   TRANSFER_TOKEN: '*****',
@@ -54,7 +56,7 @@ function doPost(e) {
 
     const urls = payload.urls
       .map(function (url) { return String(url).trim(); })
-      .filter(function (url) { return /^https?:\/\/\S+$/i.test(url); });
+      .filter(function (url) { return url.length > 0; });
 
     if (urls.length === 0) {
       return out_({ ok: false, error: 'no valid URLs' });
@@ -66,7 +68,7 @@ function doPost(e) {
     const time = Utilities.formatDate(now, tz, 'HH-mm-ss');
     const batchId = String(payload.batchId || '');
 
-    // 1行につき1URLのテキストファイル（ファイル名に送信時刻を含める）
+    // 1行につき1件のテキストファイル（ファイル名に送信時刻を含める）
     const attachment = Utilities.newBlob(
       urls.join('\n') + '\n',
       'text/plain',
