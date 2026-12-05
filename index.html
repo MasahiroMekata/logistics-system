@@ -2829,7 +2829,7 @@
     <section id="scan" class="page active">
       <div class="card">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">手順1</span><h2>QRコードを読み取る</h2></div><button type="button" class="secondary helpBtn" data-help="scanHelp" aria-expanded="false" aria-controls="scanHelp">使用方法</button></div></div>
-        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で制限を外すと、ほかのサイトのURLや、URL以外の文字列も保存します）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます。小さいときは「拡大」のバーを使えます（スマホによっては、どちらも表示されません）。</li></ul></div></div>
+        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>読み取るのは、画面の枠に見えている範囲だけです。QRコードは枠の真ん中に合わせてください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で制限を外すと、ほかのサイトのURLや、URL以外の文字列も保存します）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます。小さいときは「拡大」のバーを使えます（スマホによっては、どちらも表示されません）。</li></ul></div></div>
         <div id="scanDomainNote" class="status warn" hidden>読み取り制限がオフになっています。URL以外の文字列も含めて、読み取った内容をすべて取り込みます（設定の「読取設定」で戻せます）。</div>
         <div id="cameraBox" class="camera">
           <div class="camStage" id="camStage">
@@ -3125,7 +3125,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.54</p>
+      <p class="appVersion">物流管理支援システム v6.55</p>
     </section>
   </div>
 
@@ -3385,22 +3385,35 @@
       const L = code.location, pts = [L.topLeftCorner, L.topRightCorner, L.bottomRightCorner, L.bottomLeftCorner].map(p => ({x: sx + p.x / sc, y: sy + p.y / sc}));
       return {data: code.data, points: pts}
     }
+    // 画面の枠に object-fit: cover で表示したとき、実際に見えている映像の範囲（映像全体の座標系で返す）。
+    // 読み取りはこの範囲だけを対象にする（v6.55）。見えていない上下・左右に映ったQRは読み取らない。
+    function visibleRect(v) {
+      const vw = v.videoWidth, vh = v.videoHeight;
+      if (!vw || !vh || !v.clientWidth || !v.clientHeight) return {x: 0, y: 0, w: vw, h: vh};
+      const fr = v.clientWidth / v.clientHeight, rf = vw / vh;
+      if (rf > fr) {const w = Math.round(vh * fr); return {x: Math.round((vw - w) / 2), y: 0, w, h: vh}}
+      const h = Math.round(vw / fr); return {x: 0, y: Math.round((vh - h) / 2), w: vw, h}
+    }
     async function detectFrame(v) {
       if (useNative) {
-        const codes = await detector.detect(v);
-        return codes.filter(c => c.rawValue).map(c => {let pts = c.cornerPoints; if (!pts || pts.length < 4) {const b = c.boundingBox; pts = [{x: b.x, y: b.y}, {x: b.x + b.width, y: b.y}, {x: b.x + b.width, y: b.y + b.height}, {x: b.x, y: b.y + b.height}]} return {data: c.rawValue, points: pts}})
+        const R = visibleRect(v);
+        work.width = R.w; work.height = R.h; wctx.drawImage(v, R.x, R.y, R.w, R.h, 0, 0, R.w, R.h);
+        const codes = await detector.detect(work);
+        return codes.filter(c => c.rawValue).map(c => {let pts = c.cornerPoints; if (!pts || pts.length < 4) {const b = c.boundingBox; pts = [{x: b.x, y: b.y}, {x: b.x + b.width, y: b.y}, {x: b.x + b.width, y: b.y + b.height}, {x: b.x, y: b.y + b.height}]} return {data: c.rawValue, points: pts.map(p => ({x: p.x + R.x, y: p.y + R.y}))}})
       }
-      // jsQR: 1回の解析で複数の範囲・方法を試す（時間上限60ms）。中央60%→全体→中央40%→四隅（巡回）→コントラスト強調（全体・中央60%）。
+      // jsQR: 1回の解析で複数の範囲・方法を試す（時間上限60ms）。範囲はすべて「画面に見えている範囲」が基準。
+      // 中央60%→見えている範囲全体→中央40%→四隅（巡回）→コントラスト強調（全体・中央60%）。
       // 解析幅も800→1024に上げ、小さい・端にある・薄いQRも拾いやすくする。開始位置は毎回ずらし、上限で後ろの方法が飢えないようにする（最低2つは必ず試す）。
-      const vw = v.videoWidth, vh = v.videoHeight, deadline = performance.now() + 60;
-      const quads = [[0, 0], [vw / 2, 0], [0, vh / 2], [vw / 2, vh / 2]], q = quads[missCount % 4];
+      const deadline = performance.now() + 60;
+      const R = visibleRect(v);
+      const quads = [[R.x, R.y], [R.x + R.w / 2, R.y], [R.x, R.y + R.h / 2], [R.x + R.w / 2, R.y + R.h / 2]], q = quads[missCount % 4];
       const passes = [
-        () => tryJsQR(v, vw * .2, vh * .2, vw * .6, vh * .6, 1024),
-        () => tryJsQR(v, 0, 0, vw, vh, 1024),
-        () => tryJsQR(v, vw * .3, vh * .3, vw * .4, vh * .4, 1024),
-        () => tryJsQR(v, q[0], q[1], vw / 2, vh / 2, 1024),
-        () => tryJsQR(v, 0, 0, vw, vh, 1024, true),
-        () => tryJsQR(v, vw * .2, vh * .2, vw * .6, vh * .6, 1024, true)
+        () => tryJsQR(v, R.x + R.w * .2, R.y + R.h * .2, R.w * .6, R.h * .6, 1024),
+        () => tryJsQR(v, R.x, R.y, R.w, R.h, 1024),
+        () => tryJsQR(v, R.x + R.w * .3, R.y + R.h * .3, R.w * .4, R.h * .4, 1024),
+        () => tryJsQR(v, q[0], q[1], R.w / 2, R.h / 2, 1024),
+        () => tryJsQR(v, R.x, R.y, R.w, R.h, 1024, true),
+        () => tryJsQR(v, R.x + R.w * .2, R.y + R.h * .2, R.w * .6, R.h * .6, 1024, true)
       ];
       const start = missCount % passes.length;
       for (let i = 0; i < passes.length; i++) {
@@ -4299,7 +4312,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=666').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=667').catch(() => { }));
   </script>
 </body>
 
