@@ -2743,6 +2743,16 @@
     #scanToggle:disabled {
       opacity: .55
     }
+
+    /* ===== v6.54：枠は起動前と同じ固定サイズ（4:3）に戻す。映像は枠いっぱいに表示し、はみ出す分は見切れる（読み取り判定は映像全体で行うため、見切れた位置のQRも検出はされる）。検出枠の重ね表示は slice で映像の表示方法と一致させる ===== */
+    .camStage {
+      aspect-ratio: 4 / 3;
+      width: min(100%, calc(68vh * 1.3333))
+    }
+
+    .camStage video {
+      object-fit: cover
+    }
 </style>
 </head>
 
@@ -2828,7 +2838,7 @@
               <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8" y="8" width="3.5" height="3.5" rx=".5"/><rect x="13" y="13" width="3" height="3" rx=".5"/><path d="M16.5 8.5h.01"/><path d="M8.5 15.5h.01"/></svg>
               <div class="camIdleText">丸いボタンを押すと、カメラが起動します</div>
             </div>
-            <svg id="overlay" class="overlay" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="overlay" class="overlay" preserveAspectRatio="xMidYMid slice"></svg>
             <div class="scanBadge" id="scanBadge">準備中</div>
             <div class="scanLive" id="scanLive">今回 0件</div>
             <div class="scanBanner" id="scanBanner"></div>
@@ -3115,7 +3125,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.53</p>
+      <p class="appVersion">物流管理支援システム v6.54</p>
     </section>
   </div>
 
@@ -3339,8 +3349,6 @@
       } catch (e) {status('カメラを起動できませんでした。HTTPSで開いているか、カメラの許可を確認してください。', 'err'); return }
       track = stream.getVideoTracks()[0];
       const v = $('video'); v.srcObject = stream; try {await v.play()} catch (e) { }
-      const applyCamRatio = () => {const vw = v.videoWidth, vh = v.videoHeight; if (vw && vh) {$('camStage').style.setProperty('--cam-ratio', vw + ' / ' + vh); $('camStage').style.setProperty('--cam-ratio-num', String(vw / vh))}};
-      if (v.readyState >= 1 && v.videoWidth) applyCamRatio(); else v.addEventListener('loadedmetadata', applyCamRatio, {once: true});
       setupTrackControls();
       $('camIdle').style.display = 'none'; $('scanToggle').classList.add('on');
       scanning = true; missCount = 0; lastHitAt = 0; rateCount = 0; rateShown = 0; rateTime = performance.now(); recent.clear();
@@ -4291,7 +4299,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=665').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=666').catch(() => { }));
   </script>
 </body>
 
