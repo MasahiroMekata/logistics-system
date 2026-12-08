@@ -516,25 +516,6 @@
       display: none
     }
 
-    .camTools {
-      display: none;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 8px;
-      background: var(--c-ink);
-      color: #fff;
-      font-size: 13px
-    }
-
-    .camTools label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      margin: 0;
-      font-weight: 400
-    }
-
     .qrgrid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -2661,10 +2642,6 @@
       background: #000
     }
 
-    .camTools {
-      background: #000
-    }
-
     #torchBtn {
       position: absolute;
       right: calc(50% + 48px);
@@ -2829,7 +2806,7 @@
     <section id="scan" class="page active">
       <div class="card">
         <div class="labelBarHead"><div class="headMain"><div class="headTitle"><span class="stepTag">手順1</span><h2>QRコードを読み取る</h2></div><button type="button" class="secondary helpBtn" data-help="scanHelp" aria-expanded="false" aria-controls="scanHelp">使用方法</button></div></div>
-        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>読み取るのは、画面の枠に見えている範囲だけです。QRコードは枠の真ん中に合わせてください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で制限を外すと、ほかのサイトのURLや、URL以外の文字列も保存します）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます。小さいときは「拡大」のバーを使えます（スマホによっては、どちらも表示されません）。</li></ul></div></div>
+        <div id="scanHelp" class="helpBox" hidden><div class="helpSec can"><h4>できること</h4><ul><li>スマホのカメラでQRコードを読み取り、URLを一覧に保存します。</li></ul></div><div class="helpSec how"><h4>操作方法</h4><ol><li>枠の中の丸いボタンを押します。</li><li>QRコードをカメラに向けます。</li><li>読み取れると、画面に緑の表示が出ます。</li><li>終わったら、もう一度丸いボタンを押します。</li><li>次は、手順2でURLを確認します。</li></ol></div><div class="helpSec caution"><h4>注意点</h4><ul><li>初めて使うときは、カメラの使用を「許可」してください。</li><li>読み取るのは、画面の枠に見えている範囲だけです。QRコードは枠の真ん中に合わせてください。</li><li>決められたサイトのURLだけを保存します。ほかのQRコードは保存しません（設定の「読取設定」で制限を外すと、ほかのサイトのURLや、URL以外の文字列も保存します）。</li><li>同じURLは、二重に保存しません。</li><li>暗いときは、稲妻マークのボタンを押すとライトがつきます（スマホによっては表示されません）。</li></ul></div></div>
         <div id="scanDomainNote" class="status warn" hidden>読み取り制限がオフになっています。URL以外の文字列も含めて、読み取った内容をすべて取り込みます（設定の「読取設定」で戻せます）。</div>
         <div id="cameraBox" class="camera">
           <div class="camStage" id="camStage">
@@ -2847,10 +2824,6 @@
           <div class="camBar">
             <button id="torchBtn" style="display:none" aria-label="ライト" aria-pressed="false"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path class="bolt" d="M7 2v11h3v9l7-12h-4l4-8z"/><line class="slashHalo" x1="4.5" y1="4.5" x2="19.5" y2="19.5"/><line class="slash" x1="4.5" y1="4.5" x2="19.5" y2="19.5"/></svg></button>
             <button id="scanToggle" aria-label="スキャン開始・停止"></button>
-          </div>
-          <div class="camTools" id="camTools">
-            <label id="zoomWrap" style="display:none">拡大<input id="zoomRange" type="range" min="1" max="3" step="0.1"
-                value="1"></label>
           </div>
         </div>
         <div id="scanStatus" class="status">まだQRコードは読み取られていません。</div>
@@ -3125,7 +3098,7 @@
             class="fileBtn secondary">バックアップを読み込む<input id="importData" type="file" accept="application/json"
               style="display:none"></label><span class="spacer"></span><button id="wipeAll" class="danger">全データ削除</button></div>
       </div>
-      <p class="appVersion">物流管理支援システム v6.55</p>
+      <p class="appVersion">物流管理支援システム v6.56</p>
     </section>
   </div>
 
@@ -3333,12 +3306,8 @@
       const caps = (track && track.getCapabilities && track.getCapabilities()) || {};
       if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({advanced: [{focusMode: 'continuous'}]}).catch(() => { });
       torchOn = false; $('torchBtn').classList.remove('on'); $('torchBtn').setAttribute('aria-pressed', 'false'); $('torchBtn').style.display = caps.torch ? '' : 'none';
-      if (caps.zoom) {const z = $('zoomRange'); z.min = caps.zoom.min; z.max = caps.zoom.max; z.step = caps.zoom.step || 0.1; z.value = (track.getSettings && track.getSettings().zoom) || caps.zoom.min; $('zoomWrap').style.display = ''} else $('zoomWrap').style.display = 'none';
-      $('camTools').style.display = caps.zoom ? 'flex' : 'none'
     }
     $('torchBtn').onclick = async () => {if (!track) return; torchOn = !torchOn; try {await track.applyConstraints({advanced: [{torch: torchOn}]}); $('torchBtn').classList.toggle('on', torchOn); $('torchBtn').setAttribute('aria-pressed', String(torchOn))} catch (e) {torchOn = false; $('torchBtn').classList.remove('on'); $('torchBtn').setAttribute('aria-pressed', 'false')} }
-    $('zoomRange').oninput = e => {if (track) track.applyConstraints({advanced: [{zoom: Number(e.target.value)}]}).catch(() => { })}
-
     async function startScan() {
       if (scanning) return;
       try {audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume()} catch (e) { }
@@ -3360,7 +3329,7 @@
       const was = scanning; scanning = false; cancelAnimationFrame(rafId);
       if (stream) {stream.getTracks().forEach(t => t.stop()); stream = null} track = null;
       $('video').srcObject = null; $('overlay').innerHTML = ''; $('liveText').textContent = '';
-      $('camIdle').style.display = ''; $('scanToggle').classList.remove('on'); $('torchBtn').style.display = 'none'; $('torchBtn').classList.remove('on'); $('torchBtn').setAttribute('aria-pressed', 'false'); $('zoomWrap').style.display = 'none'; $('camTools').style.display = 'none'; $('scanBanner').className = 'scanBanner'; badge('', '準備中'); $('scanLive').textContent = '今回 0件';
+      $('camIdle').style.display = ''; $('scanToggle').classList.remove('on'); $('torchBtn').style.display = 'none'; $('torchBtn').classList.remove('on'); $('torchBtn').setAttribute('aria-pressed', 'false'); $('scanBanner').className = 'scanBanner'; badge('', '準備中'); $('scanLive').textContent = '今回 0件';
       if (was) status(`読み取り完了：追加 ${camAdded.size}件 / 重複 ${camDup.size}件 / 読み取り不可 ${camBad.size}件`, 'ok')
     }
     let scanStarting = false;
@@ -4312,7 +4281,7 @@
     // PC画面で操作欄を固定表示するとき、ヘッダーの高さの分だけ下げる
     function setHdrH() {const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdrH', h.offsetHeight + 'px')}
     setHdrH(); window.addEventListener('resize', setHdrH);
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=667').catch(() => { }));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?ver=668').catch(() => { }));
   </script>
 </body>
 
